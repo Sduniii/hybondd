@@ -29,7 +29,7 @@
   },
   "bonding": {
     "upstream_policy": "{{ cfg.upstream_policy|default('dsl-first') }}",
-    "reorder_window": {{ cfg.reorder_window|default(1024)|int }},
+    "reorder_window": {{ cfg.reorder_window|default(2048)|int }},
     "reorder_timeout_ms": {{ cfg.reorder_timeout_ms|default(50)|int }},
     "enable_inner_dhcpv4": true,
     "enable_inner_dhcpv6_pd": true,

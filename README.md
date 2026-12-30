@@ -111,6 +111,7 @@ To uninstall:
 2. **Hybrid Bonding Interface** (`HYB_BOND` on `hyb0` — assign after `hybondd` creates `hyb0`):
    - IPv4 Configuration Type: **None** *(managed by `hybondd`)*
    - IPv6 Configuration Type: **None** *(managed by `hybondd`)*
+   - **MSS: `1420`** *(**Important!** OPNsense natively inserts `scrub on hyb0 inet all max-mss 1380` and `scrub on hyb0 inet6 all max-mss 1360` into `pf`, preventing PMTUD blackholes and IPv4 fragmentation that otherwise stall single-stream speedtests at DSL-only speed)*
    - Enable interface
 
 ### 3. Configure `os-hybondd` (*Services → Telekom 5G Hybrid*)
@@ -120,7 +121,7 @@ To uninstall:
 - **Tunnel Device:** `hyb0`
 - **HAAP Host / IPv6:** `auto` *(or explicit Telekom HAAP, e.g. `2003:6:2000::1`)*
 - **Bonding Mode:** `bonding` *(or `5g-only`)*
-- **Upload Policy:** `dsl-first` *(default)* or `5g-first`
+- **Upload Policy:** `dsl-first` *(default)* or `5g-first` *(recommended if your 5G upload exceeds DSL; keeps tiny `<= 128 B` TCP ACKs/ICMP probes on low-latency DSL while sending bulk upload packets over 5G)*
 - **NPTv6 Source Prefix:** Your internal LAN IPv6 prefix (e.g. `fd00:1::/64` or ULA/GUA subnet) if you want automatic dynamic `binat` translation for Policy-Based Routing over `hyb0`
 - Click **Save & Apply**, then check the **Status** tab or **Dashboard Widget** until the tunnel reaches `READY`.
 
@@ -130,6 +131,7 @@ Do **not** mark the Hybrid gateways as *Upstream Gateway*—keep your default sy
 1. **Create Gateways:**
    - `HYB_GW4`: Interface `HYB_BOND`, IPv4, Gateway IP `93.243.0.1` *(virtual HAAP peer)*, Monitor IP `9.9.9.9`
    - `HYB_GW6`: Interface `HYB_BOND`, IPv6, Gateway IP `fe80::2` *(link-local HAAP peer on `hyb0`)*, Monitor IP `2620:fe::fe`
+   - *Tip:* Set **Latency thresholds** `300` / `1000` ms, **Packet Loss thresholds** `20` / `40` %, **Time period** `30` s, **Loss interval** `5` s on `HYB_GW4`/`HYB_GW6` so brief cellular jitter spikes never trigger false failovers back to `WAN_GW`.
 2. **Create Failover Gateway Groups (*System → Gateways → Group*):**
    - `HYB_FAILOVER` (IPv4):
      - Tier 1: `HYB_GW4`

@@ -2,6 +2,15 @@
 
 All notable changes to `hybondd` and `os-hybondd` are documented in this file.
 
+## [Unreleased]
+
+### Changed & Fixed
+- **`5g-first` ACK/probe protection:** Keep tiny latency-sensitive packets (`<= 128 B`, e.g., TCP ACKs, `dpinger` ICMP probes, DNS) on the low-latency DSL leg while routing bulk upload frames (`> 128 B`) via 5G, preventing cellular uplink bufferbloat from stalling downloads or triggering false gateway failovers.
+- **Bounded-delay `FlushExpired()` & `ReorderBuffer` hardening:** Track per-slot arrival timestamps so a single `FlushExpired()` pass drains all expired sequence gaps instead of compounding `N × timeout` head-of-line latency during 5G micro-fades; deliver late-arriving packets after timeout skips using a zero-alloc seen-sequence ring (`window * 2`) to filter true duplicates.
+- **Higher reorder window default:** Raised default `reorder_window` to `2048` (keeping `50 ms` HAAP `MaxReorderTimeMs` timeout) across `config.go` and `os-hybondd` defaults.
+- **Live reorder telemetry:** Exposed `reorder` stats (`delivered`, `reordered`, `timeout_skips`, `window_overflows`, `late_delivered`, `dropped_duplicate`, `max_skew`, `window`, `timeout_ms`) in `hybondd -status`.
+- **Documentation:** Documented setting `MSS = 1420` on OPNsense `HYB_BOND` (`max-mss 1380` / `1360`), `5g-first` upload tuning, and reorder telemetry troubleshooting in [README.md](README.md) and [speedport-replacement-and-5g-tuning.md](docs/speedport-replacement-and-5g-tuning.md).
+
 ## [2026.12.0] - 2026-12-30
 
 ### Added

@@ -190,6 +190,12 @@ func (s *Scheduler) SelectLeg(pkt []byte) (Leg, bool) {
 		return LegDSL, true
 	}
 	if s.policy == Policy5GFirst {
+		// Keep tiny latency-sensitive packets (TCP ACKs, ICMP/dpinger, DNS <= 128 B)
+		// on the low-latency DSL leg so 5G uplink bufferbloat never chokes downloads
+		// or gateway monitoring; route bulk upload packets (> 128 B) via 5G.
+		if len(pkt) <= 128 {
+			return LegDSL, true
+		}
 		return LegLTE, true
 	}
 	if s.rateBps <= 0 {

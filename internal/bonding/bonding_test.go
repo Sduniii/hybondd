@@ -182,7 +182,9 @@ func TestSchedulerUpstreamPolicy5GFirst(t *testing.T) {
 		t.Fatalf("expected dsl-first default to choose LegDSL, got %d ok=%v", leg, ok)
 	}
 
-	// Switch to 5g-first: normal traffic goes straight to LTE even with full DSL token bucket.
+	// Switch to 5g-first: bulk upload traffic (> 128 B) goes straight to LTE even
+	// with full DSL token bucket, while tiny latency-sensitive packets (<= 128 B,
+	// e.g. TCP ACKs / ICMP probes) stay on DSL when available.
 	s.SetUpstreamPolicy(Policy5GFirst)
 	if got := s.UpstreamPolicy(); got != Policy5GFirst {
 		t.Fatalf("expected policy %q, got %q", Policy5GFirst, got)
@@ -190,9 +192,23 @@ func TestSchedulerUpstreamPolicy5GFirst(t *testing.T) {
 	for i := 0; i < 5; i++ {
 		leg, ok = s.SelectLeg(pkt)
 		if !ok || leg != LegLTE {
-			t.Fatalf("expected 5g-first to choose LegLTE, got %d ok=%v", leg, ok)
+			t.Fatalf("expected 5g-first bulk packet to choose LegLTE, got %d ok=%v", leg, ok)
 		}
 	}
+	ackPkt := make([]byte, 64)
+	ackPkt[0] = 0x45
+	leg, ok = s.SelectLeg(ackPkt)
+	if !ok || leg != LegDSL {
+		t.Fatalf("expected 5g-first small packet (<= 128 B) to choose LegDSL, got %d ok=%v", leg, ok)
+	}
+
+	// DSL failure under 5g-first fails even small packets over cleanly to LTE.
+	s.SetLegState(false, true)
+	leg, ok = s.SelectLeg(ackPkt)
+	if !ok || leg != LegLTE {
+		t.Fatalf("expected small packet failover to LegLTE when DSL is down, got %d ok=%v", leg, ok)
+	}
+	s.SetLegState(true, true)
 
 	// Bypass rules (DSCP 46) must still honor DSL when DSL is up.
 	s.UpdateFilterList(&proto.FilterList{
@@ -218,5 +234,77 @@ func TestSchedulerUpstreamPolicy5GFirst(t *testing.T) {
 	leg, ok = s.SelectLeg(pkt)
 	if !ok || leg != LegDSL {
 		t.Fatalf("expected LegDSL after switching back to dsl-first, got %d ok=%v", leg, ok)
+	}
+}
+
+func TestReorderBufferLateDeliveryAndDuplicateDeduplication(t *testing.T) {
+	now := time.Unix(7000, 0)
+	var out []byte
+	rb := NewReorderBuffer(32, 40*time.Millisecond, func(b []byte) {
+		out = append(out, b[0])
+	})
+	rb.nowFn = func() time.Time { return now }
+
+	rb.Push(1, []byte{1})
+	// Duplicate of in-order delivered seq 1 must be dropped.
+	rb.Push(1, []byte{1})
+
+	// Seq 2 delayed past 40ms timeout while seq 3 & 4 arrive.
+	rb.Push(3, []byte{3})
+	rb.Push(4, []byte{4})
+	now = now.Add(50 * time.Millisecond)
+	rb.FlushExpired()
+	if string(out) != string([]byte{1, 3, 4}) {
+		t.Fatalf("expected [1,3,4] after timeout skip, got %v", out)
+	}
+
+	// Late seq 2 finally arrives: should be delivered once (not dropped), and duplicate dropped.
+	rb.Push(2, []byte{2})
+	rb.Push(2, []byte{2})
+	rb.Push(3, []byte{3})
+	if string(out) != string([]byte{1, 3, 4, 2}) {
+		t.Fatalf("expected late seq 2 delivered once without duplicates, got %v", out)
+	}
+
+	st := rb.Stats()
+	if st.Delivered != 4 || st.Reordered != 2 || st.TimeoutSkips != 1 || st.LateDelivered != 1 || st.DroppedDuplicate != 3 || st.MaxSkew != 2 {
+		t.Fatalf("unexpected ReorderStats: %+v", st)
+	}
+	if st.Window != 32 || st.TimeoutMs != 40 {
+		t.Fatalf("unexpected ReorderStats config: %+v", st)
+	}
+}
+
+func TestReorderBufferCascadingLossBoundedDelay(t *testing.T) {
+	now := time.Unix(8000, 0)
+	var out []byte
+	rb := NewReorderBuffer(64, 50*time.Millisecond, func(b []byte) {
+		out = append(out, b[0])
+	})
+	rb.nowFn = func() time.Time { return now }
+
+	rb.Push(1, []byte{1})
+	// Drop 10 alternating packets (2, 4, ..., 20) while pushing 3, 5, ..., 21 at t=1..10ms.
+	for i := 1; i <= 10; i++ {
+		now = now.Add(time.Millisecond)
+		seq := uint32(1 + i*2)
+		rb.Push(seq, []byte{byte(seq)})
+	}
+	if len(out) != 1 {
+		t.Fatalf("expected only seq 1 delivered before timeout, got %v", out)
+	}
+
+	// One FlushExpired() at t=60ms (>= 50ms after the last arrival) must drain ALL 10 gaps
+	// in a single pass with bounded delay <= 60ms rather than 10 * 50ms = 500ms.
+	now = time.Unix(8000, 0).Add(60 * time.Millisecond)
+	rb.FlushExpired()
+
+	expected := []byte{1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21}
+	if string(out) != string(expected) {
+		t.Fatalf("expected all 11 packets flushed in one pass %v, got %v", expected, out)
+	}
+	st := rb.Stats()
+	if st.TimeoutSkips != 10 {
+		t.Fatalf("expected TimeoutSkips == 10, got %+v", st)
 	}
 }

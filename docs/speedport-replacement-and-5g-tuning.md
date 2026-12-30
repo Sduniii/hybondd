@@ -46,3 +46,32 @@ The external `5G-EmpfaengerSE` uses directional antennas (`n78` 3.5 GHz and mid-
    - Wait **4–6 seconds** after every adjustment so both the receiver modem and the 2-second alignment poll settle.
 5. **Check Active 5G Band**
    - If the receiver locks onto **`NR3500` (n78)**, peak rates (`> 100–300 Mbit/s` depending on cell load and tariff) are significantly higher than on `n1`/`n28`.
+
+---
+
+## 3. Bonding Throughput Tuning & Troubleshooting
+
+If a speedtest stays stuck around DSL speed (~45 Mbit/s) despite `bonding` being active, check the three most common causes below:
+
+1. **Enable TCP MSS Clamping on `HYB_BOND` (`MSS = 1420`)**
+   - Because `hyb0` uses `MTU 1420` (GRE + IPv6 outer overhead), LAN clients without MSS clamping negotiate `MSS 1460` in their `TCP SYN`. Servers that ignore or drop ICMP "Fragmentation Needed" / PMTUD packets then cause IPv4 fragmentation, retransmits, or complete single-stream stalls.
+   - Set **MSS: `1420`** under *Interfaces → HYB_BOND* in OPNsense and apply. Verify via SSH that `pf` generates both scrub rules:
+     ```sh
+     pfctl -sr | grep max-mss
+     # Expected:
+     # scrub on hyb0 inet all max-mss 1380
+     # scrub on hyb0 inet6 all max-mss 1360
+     ```
+
+2. **Switch Upload Policy to `5g-first` if 5G Upload Is Faster Than DSL**
+   - In `dsl-first` (Telekom default), single-stream uploads can stall around ~15–20 Mbit/s because segments alternate between a low-latency DSL path (~10 ms) and a higher-latency 5G path (~20 ms).
+   - Switching to **`5g-first`** (via *Services → Telekom 5G Hybrid* or `/usr/local/sbin/hybondd -set-upstream-policy 5g-first`) keeps full **DSL + 5G download bonding** while routing bulk upload payloads (`> 128 B`) primarily over 5G (with automatic DSL failover) and keeping tiny latency-sensitive packets (`<= 128 B`: TCP ACKs, `dpinger` ICMP probes, DNS) on the low-latency DSL leg so 5G uplink bufferbloat does not stall downloads.
+   - **Gateway Monitor Thresholds (`dpinger`):** On `HYB_GW4` / `HYB_GW6`, set **Latency** `300` / `1000` ms, **Packet Loss** `20` / `40` %, **Time period** `30` s, **Loss interval** `5` s so transient cellular latency spikes do not trigger false `HYB_FAILOVER` switches back to DSL.
+
+3. **Tune `ReorderBuffer` & Inspect Live Jitter Telemetry**
+   - Under weak 5G signal quality (e.g. `NR2100` with negative `SINR`), 5G packet delay variance and micro-fades require enough ring capacity and bounded-delay gap flushing so TCP does not stall behind multiple lost sequence gaps.
+   - `hybondd` defaults to **`reorder_window = 2048`** and **`reorder_timeout_ms = 50`** (matching HAAP `MaxReorderTimeMs`), tracks per-packet arrival timestamps so a single `FlushExpired()` pass drains all expired gaps without cascading head-of-line stalls, and delivers late-arriving out-of-order packets via a duplicate-checked seen ring instead of dropping them.
+   - Inspect live counters via `/usr/local/sbin/hybondd -status`:
+     - `reorder.max_skew`: peak observed sequence offset between DSL and 5G
+     - `reorder.timeout_skips` & `reorder.late_delivered`: how often 5G jitter triggered gap skips and recovered late packets
+     - `reorder.dropped_duplicate`: duplicate suppression count

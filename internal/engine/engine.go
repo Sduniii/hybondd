@@ -127,6 +127,10 @@ func (e *Engine) Run(ctx context.Context) error {
 			s.DSL.TxBytes = e.dslTxBytes.Load()
 			s.DSL.RxPackets = e.dslRxPkts.Load()
 			s.DSL.RxBytes = e.dslRxBytes.Load()
+			if e.reorder != nil {
+				rs := e.reorder.Stats()
+				s.Reorder = &rs
+			}
 			s.UpdatedUTC = time.Now().UTC().Format(time.RFC3339)
 		})
 		ss.setCommandHandler(func(cmd string) (any, error) {
@@ -501,7 +505,11 @@ func (e *Engine) startDSLLeg(parentCtx context.Context, accept proto.SetupAccept
 				e.sched.UpdateRate(dslP.ConfiguredUp, dslP.UpstreamBurstTimeMs)
 			}
 			if dslP.MaxReorderTimeMs > 0 {
-				e.reorder.SetTimeout(time.Duration(dslP.MaxReorderTimeMs) * time.Millisecond)
+				timeoutMs := int(dslP.MaxReorderTimeMs)
+				if timeoutMs < 20 {
+					timeoutMs = 20
+				}
+				e.reorder.SetTimeout(time.Duration(timeoutMs) * time.Millisecond)
 			}
 			e.sched.SetLegState(true, true)
 			e.updateStatus(func(s *StatusSnapshot) {

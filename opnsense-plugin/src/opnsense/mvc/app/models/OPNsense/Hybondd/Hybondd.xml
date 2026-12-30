@@ -83,7 +83,7 @@
             <Required>N</Required>
         </bras_name>
         <reorder_window type="IntegerField">
-            <Default>1024</Default>
+            <Default>2048</Default>
             <Required>Y</Required>
             <MinimumValue>64</MinimumValue>
             <MaximumValue>8192</MaximumValue>

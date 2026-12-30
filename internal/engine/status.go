@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"telekom-hybrid/hybondd/internal/bonding"
 	"telekom-hybrid/hybondd/internal/netdev"
 )
 
@@ -47,6 +48,7 @@ type StatusSnapshot struct {
 	FilterCount     int                    `json:"filter_count"`
 	LTE             LegStatus              `json:"lte"`
 	DSL             LegStatus              `json:"dsl"`
+	Reorder         *bonding.ReorderStats  `json:"reorder,omitempty"`
 	Receiver        *netdev.ReceiverStatus `json:"receiver,omitempty"`
 	UpdatedUTC      string                 `json:"updated_utc"`
 }

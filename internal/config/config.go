@@ -91,7 +91,7 @@ func DefaultConfig() *Config {
 		},
 		Bonding: BondingConfig{
 			UpstreamPolicy:        UpstreamDSLFirst,
-			ReorderWindow:         1024,
+			ReorderWindow:         2048,
 			ReorderTimeoutMs:      50,
 			EnableInnerDHCPv4:     true,
 			EnableInnerDHCPv6PD:   true,
@@ -169,7 +169,7 @@ func (c *Config) Validate() error {
 			c.Bonding.UpstreamPolicy, UpstreamDSLFirst, Upstream5GFirst)
 	}
 	if c.Bonding.ReorderWindow <= 0 {
-		c.Bonding.ReorderWindow = 1024
+		c.Bonding.ReorderWindow = 2048
 	}
 	if c.Bonding.ReorderTimeoutMs <= 0 {
 		c.Bonding.ReorderTimeoutMs = 50
