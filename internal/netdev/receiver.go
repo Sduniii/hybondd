@@ -119,22 +119,38 @@ func PollReceiver(ctx context.Context, baseURL string) ReceiverStatus {
 		st.SINR4G = connResp.Device.Conn4G.SINR
 		st.CQI4G = connResp.Device.Conn4G.CQI
 		st.Rank4G = connResp.Device.Conn4G.DownlinkRank
-		st.SignalGrade5G = computeSignalGrade5G(st.RSRP5G, st.SINR5G)
+		st.SignalGrade5G = computeSignalGrade5G(st.RSRP5G, st.SINR5G, st.CQI5G)
 	}
 	return st
 }
 
-func computeSignalGrade5G(rsrpStr, sinrStr string) string {
+func computeSignalGrade5G(rsrpStr, sinrStr, cqiStr string) string {
 	rsrp, errR := strconv.ParseFloat(strings.TrimSpace(rsrpStr), 64)
-	sinr, errS := strconv.ParseFloat(strings.TrimSpace(sinrStr), 64)
-	if errR != nil || errS != nil || rsrp >= 0 {
+	if errR != nil || rsrp >= 0 {
 		return ""
 	}
-	if sinr >= 10 && rsrp >= -90 {
-		return "good"
+	sinr, errS := strconv.ParseFloat(strings.TrimSpace(sinrStr), 64)
+	cqi, errC := strconv.Atoi(strings.TrimSpace(cqiStr))
+	if errS == nil {
+		if sinr >= 10 && rsrp >= -90 {
+			return "good"
+		}
+		if sinr >= 0 && rsrp >= -100 {
+			return "fair"
+		}
 	}
-	if sinr >= 0 && rsrp >= -100 {
-		return "fair"
+	// On NR2100 DSS (e.g. DT5GR2A), SSB-SINR can report strongly negative values
+	// despite clean data-channel quality (high CQI + strong SSB-RSRP).
+	if errC == nil && cqi > 0 {
+		if cqi >= 11 && rsrp >= -90 {
+			return "good"
+		}
+		if cqi >= 8 && rsrp >= -100 {
+			return "fair"
+		}
+	}
+	if errS != nil && errC != nil {
+		return ""
 	}
 	return "poor"
 }

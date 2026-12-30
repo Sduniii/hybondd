@@ -92,3 +92,24 @@ func TestPollReceiverParsesRFAndRedactsPII(t *testing.T) {
 		}
 	}
 }
+
+func TestComputeSignalGrade5G(t *testing.T) {
+	tests := []struct {
+		rsrp string
+		sinr string
+		cqi  string
+		want string
+	}{
+		{"-84.0", "12.5", "12", "good"},
+		{"-80.0", "-14.0", "11", "good"},  // DSS strong RSRP + high CQI despite negative SSB-SINR
+		{"-94.0", "-14.8", "10", "fair"},  // DSS medium RSRP + decent CQI
+		{"-108.0", "-12.0", "5", "poor"},
+		{"-95.0", "-14.0", "5", "poor"},
+		{"0.0", "0.0", "0", ""},
+	}
+	for _, tc := range tests {
+		if got := computeSignalGrade5G(tc.rsrp, tc.sinr, tc.cqi); got != tc.want {
+			t.Errorf("computeSignalGrade5G(%q, %q, %q) = %q, want %q", tc.rsrp, tc.sinr, tc.cqi, got, tc.want)
+		}
+	}
+}
