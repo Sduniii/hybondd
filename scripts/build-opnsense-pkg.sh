@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="${1:-2026.12.0}"
+VERSION="${1:-2026.12.1}"
 BUILDER_HOST="${2:-}"
 SSH_KEY="${3:-}"
 

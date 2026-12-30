@@ -1,4 +1,4 @@
-# hybondd & os-hybondd — Telekom 5G Hybrid for OPNsense (Version 2026.12.0)
+# hybondd & os-hybondd — Telekom 5G Hybrid for OPNsense (Version 2026.12.1)
 
 Native FreeBSD/OPNsense GRE Tunnel Bonding daemon (`hybondd`) and OPNsense 26.1+ MVC WebGUI plugin (`os-hybondd`) for **Telekom 5G Hybrid** (RFC 8157 GRE `0x0101` + Telekom `1TR117`).
 
@@ -203,5 +203,5 @@ make build-freebsd
 make dist-plugin
 
 # Build reproducible FreeBSD pkg repository (optionally signed/built via OPNsense build host)
-./scripts/build-opnsense-pkg.sh 2026.12.0 root@<opnsense-host> ~/.ssh/id_ed25519
+./scripts/build-opnsense-pkg.sh 2026.12.1 root@<opnsense-host> ~/.ssh/id_ed25519
 ```

@@ -2,7 +2,7 @@
 
 All notable changes to `hybondd` and `os-hybondd` are documented in this file.
 
-## [Unreleased]
+## [2026.12.1] - 2026-12-30
 
 ### Changed & Fixed
 - **`5g-first` ACK/probe protection:** Keep tiny latency-sensitive packets (`<= 128 B`, e.g., TCP ACKs, `dpinger` ICMP probes, DNS) on the low-latency DSL leg while routing bulk upload frames (`> 128 B`) via 5G, preventing cellular uplink bufferbloat from stalling downloads or triggering false gateway failovers.

@@ -24,7 +24,7 @@ import (
 	"telekom-hybrid/hybondd/internal/proto"
 )
 
-const Version = "2026.12.0"
+const Version = "2026.12.1"
 
 // Engine orchestrates LTE/DSL GRE bonding, inner DHCPv4/v6 provisioning, and packet forwarding.
 type Engine struct {
