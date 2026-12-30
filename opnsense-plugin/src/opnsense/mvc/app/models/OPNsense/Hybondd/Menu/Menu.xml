@@ -1,0 +1,5 @@
+<menu>
+   <Services>
+      <Hybondd VisibleName="Telekom 5G Hybrid" cssClass="fa fa-signal fa-fw" url="/ui/hybondd"/>
+   </Services>
+</menu>

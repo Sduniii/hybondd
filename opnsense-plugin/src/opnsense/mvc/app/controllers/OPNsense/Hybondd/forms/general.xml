@@ -1,0 +1,120 @@
+<form>
+    <field>
+        <type>header</type>
+        <label>Allgemeine Einstellungen</label>
+    </field>
+    <field>
+        <id>hybondd.enabled</id>
+        <label>Aktivieren</label>
+        <type>checkbox</type>
+        <help>Aktiviert den Telekom 5G Hybrid Daemon (hybondd) beim Booten und in der Dienstverwaltung.</help>
+    </field>
+    <field>
+        <id>hybondd.mode</id>
+        <label>Standard-Betriebsmodus</label>
+        <type>dropdown</type>
+        <help>Standardmodus nach Start oder Apply. Im Betrieb jederzeit live ohne Reconnect umschaltbar.</help>
+    </field>
+    <field>
+        <id>hybondd.upstream_policy</id>
+        <label>Upstream-Policy (Bonding)</label>
+        <type>dropdown</type>
+        <help>DSL zuerst (Standard): VDSL bis zur Sync-Grenze, Overflow über 5G. 5G zuerst: Upload primär über 5G, VDSL als Bypass/Failover.</help>
+    </field>
+    <field>
+        <id>hybondd.lte_interface</id>
+        <label>5G-Empfänger-Interface</label>
+        <type>dropdown</type>
+        <help>OPNsense-Interface zum Telekom 5G-EmpfängerSE (Standard: WAN_5G / vtnet4).</help>
+    </field>
+    <field>
+        <id>hybondd.dsl_interface</id>
+        <label>DSL-Interface</label>
+        <type>dropdown</type>
+        <help>OPNsense-Interface für den VDSL-PPPoE-Tunnel (Standard: WAN / pppoe0).</help>
+    </field>
+    <field>
+        <id>hybondd.hyb_interface</id>
+        <label>Hybrid-TUN-Interface</label>
+        <type>dropdown</type>
+        <help>OPNsense-Interface, das auf das TUN-Device hyb0 zeigt (Standard: HYB_BOND / opt13).</help>
+    </field>
+    <field>
+        <id>hybondd.receiver_http_url</id>
+        <label>5G-Empfänger Status-URL</label>
+        <type>text</type>
+        <help>Lokale HTTP-URL des Telekom 5G-EmpfängerSE für Funk-Telemetrie und Ausrichtung (Standard: http://192.168.225.1).</help>
+    </field>
+    <field>
+        <type>header</type>
+        <label>IPv6 NPTv6 &amp; Tunnel-Parameter</label>
+    </field>
+    <field>
+        <id>hybondd.enable_nptv6</id>
+        <label>Dynamisches NPTv6 aktivieren</label>
+        <type>checkbox</type>
+        <help>Erzeugt automatisch 1:1 binat-Regeln auf hyb0 für das aktuell vom HAAP zugewiesene /56-Präfix.</help>
+    </field>
+    <field>
+        <id>hybondd.nptv6_interfaces</id>
+        <label>NPTv6-Quellnetze</label>
+        <type>select_multiple</type>
+        <help>Lokale Netze/VLANs, deren /64-Präfixe bei Routing über HYB_FAILOVER6 auf das HAAP-/56 übersetzt werden.</help>
+    </field>
+    <field>
+        <id>hybondd.tun_interface</id>
+        <label>TUN-Devicename</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Name des FreeBSD-TUN-Interface (Standard: hyb0).</help>
+    </field>
+    <field>
+        <id>hybondd.tun_mtu</id>
+        <label>TUN MTU</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Innere Tunnel-MTU (Standard: 1420).</help>
+    </field>
+    <field>
+        <id>hybondd.cir_down_kbps</id>
+        <label>DSL Downstream (kbps)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Gemeldete DSL-Downstream-Rate im 1TR117 DSL Setup Request (z. B. 100000).</help>
+    </field>
+    <field>
+        <id>hybondd.cir_up_kbps</id>
+        <label>DSL Upstream (kbps)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Gemeldete DSL-Upstream-Rate im 1TR117 DSL Setup Request (z. B. 40000).</help>
+    </field>
+    <field>
+        <id>hybondd.reorder_window</id>
+        <label>Reorder Window (Pakete)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Größe des Ringpuffers zur Paketumordnung (Standard: 1024).</help>
+    </field>
+    <field>
+        <id>hybondd.reorder_timeout_ms</id>
+        <label>Reorder Timeout (ms)</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Maximale Wartezeit bei Paketverlust, falls HAAP keinen Wert vorgibt (Standard: 50).</help>
+    </field>
+    <field>
+        <id>hybondd.haap_bootstrap_ip</id>
+        <label>HAAP Bootstrap IPv6</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Anycast/Bootstrap-IPv6 des Telekom-HAAP (Standard: 2003:6:2000::1).</help>
+    </field>
+    <field>
+        <id>hybondd.cin</id>
+        <label>CIN Kennung</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Telekom Hardware-Profilkennung (CIN) für Tunnel Setup Request.</help>
+    </field>
+</form>

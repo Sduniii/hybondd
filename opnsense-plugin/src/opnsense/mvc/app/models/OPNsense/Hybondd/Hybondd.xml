@@ -1,0 +1,115 @@
+<model>
+    <mount>//OPNsense/Hybondd</mount>
+    <version>1.0.0</version>
+    <description>Telekom 5G Hybrid bonding daemon settings</description>
+    <items>
+        <enabled type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </enabled>
+        <mode type="OptionField">
+            <Default>bonding</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <bonding>Bonding (5G + DSL)</bonding>
+                <o5g value="5g-only">Nur 5G (5G-Only)</o5g>
+            </OptionValues>
+        </mode>
+        <upstream_policy type="OptionField">
+            <Default>dsl-first</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <dsl_first value="dsl-first">DSL zuerst (Standard Overflow)</dsl_first>
+                <o5g_first value="5g-first">5G zuerst (Upload primär über 5G)</o5g_first>
+            </OptionValues>
+        </upstream_policy>
+        <tun_interface type="TextField">
+            <Default>hyb0</Default>
+            <Required>Y</Required>
+            <Mask>/^[a-zA-Z0-9_]{2,15}$/</Mask>
+        </tun_interface>
+        <tun_mtu type="IntegerField">
+            <Default>1420</Default>
+            <Required>Y</Required>
+            <MinimumValue>1280</MinimumValue>
+            <MaximumValue>1500</MaximumValue>
+        </tun_mtu>
+        <lte_interface type="InterfaceField">
+            <Default>opt12</Default>
+            <Required>Y</Required>
+        </lte_interface>
+        <dsl_interface type="InterfaceField">
+            <Default>wan</Default>
+            <Required>Y</Required>
+        </dsl_interface>
+        <hyb_interface type="InterfaceField">
+            <Default>opt13</Default>
+            <Required>Y</Required>
+            <AllowDynamic>Y</AllowDynamic>
+            <Filters>
+                <if>/^(?!lo0$).*/</if>
+            </Filters>
+        </hyb_interface>
+        <receiver_http_url type="TextField">
+            <Default>http://192.168.225.1</Default>
+            <Required>N</Required>
+        </receiver_http_url>
+        <cir_down_kbps type="IntegerField">
+            <Default>100000</Default>
+            <Required>Y</Required>
+            <MinimumValue>1000</MinimumValue>
+            <MaximumValue>2000000</MaximumValue>
+        </cir_down_kbps>
+        <cir_up_kbps type="IntegerField">
+            <Default>40000</Default>
+            <Required>Y</Required>
+            <MinimumValue>500</MinimumValue>
+            <MaximumValue>1000000</MaximumValue>
+        </cir_up_kbps>
+        <dsl_proto type="IntegerField">
+            <Default>4</Default>
+            <Required>Y</Required>
+            <MinimumValue>0</MinimumValue>
+            <MaximumValue>255</MaximumValue>
+        </dsl_proto>
+        <dsl_tunnel_type type="IntegerField">
+            <Default>8</Default>
+            <Required>Y</Required>
+            <MinimumValue>0</MinimumValue>
+            <MaximumValue>255</MaximumValue>
+        </dsl_tunnel_type>
+        <bras_name type="TextField">
+            <Default></Default>
+            <Required>N</Required>
+        </bras_name>
+        <reorder_window type="IntegerField">
+            <Default>1024</Default>
+            <Required>Y</Required>
+            <MinimumValue>64</MinimumValue>
+            <MaximumValue>8192</MaximumValue>
+        </reorder_window>
+        <reorder_timeout_ms type="IntegerField">
+            <Default>50</Default>
+            <Required>Y</Required>
+            <MinimumValue>10</MinimumValue>
+            <MaximumValue>500</MaximumValue>
+        </reorder_timeout_ms>
+        <haap_bootstrap_ip type="TextField">
+            <Default>2003:6:2000::1</Default>
+            <Required>Y</Required>
+        </haap_bootstrap_ip>
+        <cin type="TextField">
+            <Default>Speedport_Smart_4R_Typ_B_010153_5_0_001_</Default>
+            <Required>Y</Required>
+        </cin>
+        <enable_nptv6 type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </enable_nptv6>
+        <nptv6_interfaces type="InterfaceField">
+            <Default>lan,opt2</Default>
+            <Required>N</Required>
+            <Multiple>Y</Multiple>
+        </nptv6_interfaces>
+    </items>
+</model>

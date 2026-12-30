@@ -1,0 +1,7 @@
+dist/
+pkg-repo-out/
+*.pcap
+*.pcapng
+*.log
+*.tmp
+.DS_Store

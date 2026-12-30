@@ -1,0 +1,43 @@
+#!/bin/sh
+
+# PROVIDE: hybondd
+# REQUIRE: NETWORKING routing
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name="hybondd"
+rcvar="hybondd_enable"
+
+load_rc_config $name
+
+: ${hybondd_enable:="NO"}
+: ${hybondd_config:="/usr/local/etc/hybondd.json"}
+
+pidfile="/var/run/${name}.pid"
+procname="/usr/local/sbin/hybondd"
+command="/usr/sbin/daemon"
+command_args="-f -p ${pidfile} -S -T ${name} ${procname} -config ${hybondd_config}"
+
+extra_commands="jsonstatus"
+jsonstatus_cmd="hybondd_jsonstatus"
+stop_postcmd="hybondd_poststop"
+
+hybondd_jsonstatus()
+{
+	${procname} -config "${hybondd_config}" -status
+}
+
+hybondd_poststop()
+{
+	if [ -s /var/run/gateway_watcher.pid ]; then
+		kill "$(cat /var/run/gateway_watcher.pid)" >/dev/null 2>&1 || true
+	fi
+	pkill -f '/usr/local/opnsense/scripts/routes/gateway_watcher.php' >/dev/null 2>&1 || true
+	rm -f /tmp/gateways.status /var/run/gateway_watcher.pid
+	if [ -x /usr/local/sbin/configctl ]; then
+		/usr/local/sbin/configctl interface routes configure >/dev/null 2>&1 || true
+	fi
+}
+
+run_rc_command "$1"

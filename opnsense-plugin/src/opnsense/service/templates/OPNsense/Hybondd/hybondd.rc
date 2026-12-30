@@ -1,0 +1,6 @@
+{% if helpers.exists('OPNsense.Hybondd.enabled') and OPNsense.Hybondd.enabled == '1' %}
+hybondd_enable="YES"
+hybondd_config="/usr/local/etc/hybondd.json"
+{% else %}
+hybondd_enable="NO"
+{% endif %}

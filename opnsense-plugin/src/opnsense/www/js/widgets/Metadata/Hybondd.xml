@@ -1,0 +1,15 @@
+<metadata>
+    <hybondd>
+        <filename>Hybondd.js</filename>
+        <link>/ui/hybondd</link>
+        <endpoints>
+            <endpoint>/api/hybondd/service/*</endpoint>
+        </endpoints>
+        <translations>
+            <title>Telekom 5G Hybrid</title>
+            <mode>Modus</mode>
+            <signal>5G Funk</signal>
+            <stopped>hybondd ist nicht aktiv.</stopped>
+        </translations>
+    </hybondd>
+</metadata>

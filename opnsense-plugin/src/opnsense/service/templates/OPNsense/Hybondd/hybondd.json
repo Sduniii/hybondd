@@ -1,0 +1,41 @@
+{% from 'OPNsense/Macros/interface.macro' import physical_interface %}
+{% set cfg = OPNsense.Hybondd|default({}) %}
+{% set mode = cfg.mode|default('bonding') %}
+{% set lte_if = physical_interface(cfg.lte_interface|default('opt12')) %}
+{% set dsl_if = physical_interface(cfg.dsl_interface|default('wan')) %}
+{
+  "mode": "{{ mode }}",
+  "tun_interface": "{{ cfg.tun_interface|default('hyb0') }}",
+  "tun_mtu": {{ cfg.tun_mtu|default(1420)|int }},
+  "client_mac": "",
+  "cin": "{{ cfg.cin|default('Speedport_Smart_4R_Typ_B_010153_5_0_001_') }}",
+  "haap_bootstrap_host": "haap.t-online.de",
+  "haap_bootstrap_ip": "{{ cfg.haap_bootstrap_ip|default('2003:6:2000::1') }}",
+  "lte": {
+    "interface": "{{ lte_if }}",
+    "gateway_ipv6": "",
+    "dns_server": "2003:180:2::2:0:53",
+    "receiver_http_url": "{{ cfg.receiver_http_url|default('http://192.168.225.1') }}"
+  },
+  "dsl": {
+    "enabled": {{ 'true' if mode == 'bonding' else 'false' }},
+    "interface": "{{ dsl_if }}",
+    "gateway_ipv6": "",
+    "cir_up_kbps": {{ cfg.cir_up_kbps|default(40000)|int }},
+    "cir_down_kbps": {{ cfg.cir_down_kbps|default(100000)|int }},
+    "dsl_proto": {{ cfg.dsl_proto|default(4)|int }},
+    "tunnel_type": {{ cfg.dsl_tunnel_type|default(8)|int }},
+    "bras_name": "{{ cfg.bras_name|default('') }}"
+  },
+  "bonding": {
+    "upstream_policy": "{{ cfg.upstream_policy|default('dsl-first') }}",
+    "reorder_window": {{ cfg.reorder_window|default(1024)|int }},
+    "reorder_timeout_ms": {{ cfg.reorder_timeout_ms|default(50)|int }},
+    "enable_inner_dhcpv4": true,
+    "enable_inner_dhcpv6_pd": true,
+    "configure_tun_addresses": true,
+    "add_default_route": false
+  },
+  "status_socket": "/var/run/hybondd.sock",
+  "log_level": "info"
+}

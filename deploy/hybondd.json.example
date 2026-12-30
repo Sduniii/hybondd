@@ -1,0 +1,36 @@
+{
+  "mode": "5g-only",
+  "tun_interface": "hyb0",
+  "tun_mtu": 1420,
+  "client_mac": "",
+  "cin": "Speedport_Smart_4R_Typ_B_010153_5_0_001_",
+  "haap_bootstrap_host": "haap.t-online.de",
+  "haap_bootstrap_ip": "2003:6:2000::1",
+  "lte": {
+    "interface": "vtnet4",
+    "gateway_ipv6": "",
+    "dns_server": "2003:180:2::2:0:53",
+    "receiver_http_url": "http://192.168.225.1"
+  },
+  "dsl": {
+    "enabled": false,
+    "interface": "pppoe0",
+    "gateway_ipv6": "",
+    "cir_up_kbps": 40000,
+    "cir_down_kbps": 100000,
+    "dsl_proto": 4,
+    "tunnel_type": 8,
+    "bras_name": ""
+  },
+  "bonding": {
+    "upstream_policy": "dsl-first",
+    "reorder_window": 1024,
+    "reorder_timeout_ms": 50,
+    "enable_inner_dhcpv4": true,
+    "enable_inner_dhcpv6_pd": true,
+    "configure_tun_addresses": true,
+    "add_default_route": false
+  },
+  "status_socket": "/var/run/hybondd.sock",
+  "log_level": "info"
+}

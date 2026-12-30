@@ -1,0 +1,9 @@
+<acl>
+   <page-services-hybondd>
+      <name>Services: Telekom 5G Hybrid</name>
+      <patterns>
+         <pattern>ui/hybondd/*</pattern>
+         <pattern>api/hybondd/*</pattern>
+      </patterns>
+   </page-services-hybondd>
+</acl>
